@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labelit — Define custom labels for any text on the web</title>
+    <meta name="description"
+        content="Define custom labels for any text — see them as tooltips or inline across every website. Label GUIDs, IDs, acronyms, and codes instantly.">
+    <meta name="keywords"
+        content="browser extension, text labels, tooltips, annotations, GUID, acronyms, productivity, chrome extension">
+    <meta name="author" content="Labelit">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Labelit — Custom text labels for the web">
+    <meta property="og:description"
+        content="Define custom labels for any text — see them as tooltips or inline across every website.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://yourusername.github.io/labelit/og-image.png">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Labelit — Custom text labels for the web">
+    <meta name="twitter:description"
+        content="Define custom labels for any text — see them as tooltips or inline across every website.">
+
+    <link rel="icon" type="image/png" href="icons/icon48.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fafafa;
+            color: #1a1a1a;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        /* Header */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo img {
+            width: 48px;
+            height: 48px;
+        }
+
+        .logo h1 {
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .tagline {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 48px;
+        }
+
+        /* Demo */
+        .demo {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+
+        .demo-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .demo-text {
+            font-size: 15px;
+            line-height: 2;
+            color: #333;
+        }
+
+        /* Labels config */
+        .labels-config {
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .labels-config-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .label-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .label-input {
+            flex: 1;
+            padding: 8px 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fafafa;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .label-input:focus {
+            outline: none;
+            border-color: #ff3131;
+            background: #fff;
+        }
+
+        .label-input.key {
+            flex: 0.8;
+            font-weight: 600;
+        }
+
+        .label-input.value {
+            flex: 1.2;
+        }
+
+        .label-arrow {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        /* Labeled text */
+        .labeled {
+            text-decoration: underline;
+            text-decoration-color: #6366f1;
+            text-decoration-style: dashed;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+            cursor: help;
+            position: relative;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #24292f;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+            z-index: 100;
+        }
+
+        .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: #24292f;
+        }
+
+        .labeled:hover .tooltip {
+            opacity: 1;
+        }
+
+        /* Inline pill */
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 4px;
+            padding: 2px 8px;
+            background: rgba(99, 102, 241, 0.1);
+            color: #6366f1;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 4px;
+            vertical-align: baseline;
+        }
+
+        /* Section headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #999;
+        }
+
+        .section-hint {
+            font-size: 11px;
+            color: #bbb;
+        }
+
+        /* Mode toggle - matching actual tool */
+        .modeToggle {
+            display: flex;
+            background: #f0f0f0;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .modeBtn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            background: transparent;
+            color: #666;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .modeBtn:hover {
+            color: #333;
+        }
+
+        .modeBtn.active {
+            background: #fff;
+            color: #ff3131;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        .modeBtn svg {
+            stroke: currentColor;
+        }
+
+        /* CTA */
+        .cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: #ff3131;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.15s;
+        }
+
+        .cta:hover {
+            background: #e62b2b;
+        }
+
+        .cta svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .cta.secondary {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .cta.secondary:hover {
+            background: #f5f5f5;
+            border-color: #ccc;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-top: 48px;
+            margin-bottom: 32px;
+        }
+
+        .feature {
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .feature-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .feature-desc {
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="logo">
+            <img src="icons/icon128.png" alt="Labelit logo">
+            <h1>Labelit</h1>
+        </div>
+
+        <p class="tagline">Remember what every cryptic ID, code, and acronym means — without leaving the page. Works
+            across all webpages.</p>
+
+        <!-- Interactive Demo -->
+        <div class="demo">
+            <!-- Section: Your Labels -->
+            <div class="section-header">
+                <span class="section-title">Your labels</span>
+                <span class="section-hint">Edit to try it out</span>
+            </div>
+
+            <!-- Editable labels -->
+            <div class="labels-config">
+                <div class="label-row">
+                    <input type="text" class="label-input key" id="key1" value="srv-prod-west-02">
+                    <span class="label-arrow">→</span>
+                    <input type="text" class="label-input value" id="val1" value="Production server, US West">
+                </div>
+                <div class="label-row">
+                    <input type="text" class="label-input key" id="key2" value="E_CONN_REFUSED">
+                    <span class="label-arrow">→</span>
+                    <input type="text" class="label-input value" id="val2" value="Connection refused by host">
+                </div>
+                <div class="label-row">
+                    <input type="text" class="label-input key" id="key3" value="INFRA-4821">
+                    <span class="label-arrow">→</span>
+                    <input type="text" class="label-input value" id="val3" value="Firewall blocking port 443">
+                </div>
+                <div class="label-row">
+                    <input type="text" class="label-input key" id="key4" value="@mjohnson">
+                    <span class="label-arrow">→</span>
+                    <input type="text" class="label-input value" id="val4" value="Mike Johnson, Platform Lead">
+                </div>
+            </div>
+
+            <!-- Section: Sample Text -->
+            <div class="section-header">
+                <span class="section-title">Sample text</span>
+                <div class="modeToggle">
+                    <button class="modeBtn" data-mode="hover">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        Hover
+                    </button>
+                    <button class="modeBtn active" data-mode="inline">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="1" y="5" width="22" height="14" rx="7" />
+                        </svg>
+                        Inline
+                    </button>
+                </div>
+            </div>
+
+            <p class="demo-text" id="demo-content"></p>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-group">
+            <a href="#" class="cta">
+                <img src="https://cdn.simpleicons.org/googlechrome/white" alt="Chrome" width="20" height="20">
+                Install for Chrome
+            </a>
+            <a href="#" class="cta secondary">
+                <img src="https://cdn.simpleicons.org/github/333" alt="GitHub" width="20" height="20">
+                View Source
+            </a>
+        </div>
+
+        <!-- Features -->
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Instant</div>
+                <div class="feature-desc">Labels appear instantly, no reload needed</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">Private</div>
+                <div class="feature-desc">All data stays local in your browser</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📦</div>
+                <div class="feature-title">Import/Export</div>
+                <div class="feature-desc">Share labels with your team via JSON</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const demoContent = document.getElementById('demo-content');
+        const modeButtons = document.querySelectorAll('.modeBtn');
+        let currentMode = 'inline';
+
+        // Auto-focus first value input
+        document.getElementById('val1').focus();
+        document.getElementById('val1').select();
+
+        function getLabels() {
+            return [
+                { key: document.getElementById('key1').value, val: document.getElementById('val1').value },
+                { key: document.getElementById('key2').value, val: document.getElementById('val2').value },
+                { key: document.getElementById('key3').value, val: document.getElementById('val3').value },
+                { key: document.getElementById('key4').value, val: document.getElementById('val4').value }
+            ];
+        }
+
+        function renderDemo() {
+            const labels = getLabels();
+            const baseText = `The deployment failed on server ${labels[0].key} with error code ${labels[1].key}. Check ticket ${labels[2].key} for details. Contact ${labels[3].key} if it persists.`;
+
+            let html = baseText;
+
+            if (currentMode === 'hover') {
+                labels.forEach(l => {
+                    if (l.key) {
+                        html = html.replace(l.key, `<span class="labeled">${l.key}<span class="tooltip">${l.val}</span></span>`);
+                    }
+                });
+            } else {
+                labels.forEach(l => {
+                    if (l.key) {
+                        html = html.replace(l.key, `<span class="labeled">${l.key}</span><span class="pill">${l.val}</span>`);
+                    }
+                });
+            }
+
+            demoContent.innerHTML = html;
+        }
+
+        // Initial render
+        renderDemo();
+
+        // Mode toggle
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                renderDemo();
+            });
+        });
+
+        // Update on input change
+        document.querySelectorAll('.label-input').forEach(input => {
+            input.addEventListener('input', renderDemo);
+        });
+    </script>
+</body>
+
+</html>

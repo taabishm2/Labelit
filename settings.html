@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="settings.css" />
+    <title>Labelit — Settings</title>
+</head>
+
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="headerLeft">
+                <div class="logo">
+                    <svg width="28" height="28" viewBox="0 0 128 128">
+                        <rect width="128" height="128" rx="28" fill="#ff3131" />
+                        <polygon points="64,20 70,54 64,50 58,54" fill="white" />
+                        <polygon points="64,108 70,74 64,78 58,74" fill="white" />
+                        <polygon points="20,64 54,58 50,64 54,70" fill="white" />
+                        <polygon points="108,64 74,70 78,64 74,58" fill="white" />
+                        <polygon points="32,32 58,50 52,52 50,58" fill="white" />
+                        <polygon points="96,96 70,78 76,76 78,70" fill="white" />
+                        <polygon points="96,32 78,58 76,52 70,50" fill="white" />
+                        <polygon points="32,96 50,70 52,76 58,78" fill="white" />
+                    </svg>
+                    <span>Labelit</span>
+                </div>
+            </div>
+            <div class="headerRight">
+                <div class="modeToggle">
+                    <button id="modeTooltip" class="modeBtn active" title="Show definition on hover">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                        Hover
+                    </button>
+                    <button id="modePill" class="modeBtn" title="Show definition inline">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="1" y="5" width="22" height="14" rx="7" />
+                        </svg>
+                        Inline
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Toolbar -->
+            <div class="toolbar">
+                <div class="searchBox">
+                    <svg class="searchIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <input id="searchInput" class="searchInput" type="text" placeholder="Search entries..."
+                        autocomplete="off" />
+                </div>
+                <div class="toolbarActions">
+                    <button id="addBtn" class="toolbarBtn primary" title="Add new entry">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        Add Entry
+                    </button>
+                    <button id="importBtn" class="toolbarBtn" title="Import from JSON">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        Import
+                    </button>
+                    <button id="exportBtn" class="toolbarBtn" title="Export to JSON">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Export
+                    </button>
+                    <input id="importInput" type="file" accept="application/json" style="display:none" />
+                </div>
+            </div>
+
+            <!-- Entry Count -->
+            <div class="entryCount">
+                <span id="countText">0 entries</span>
+            </div>
+
+            <!-- Add/Edit Modal -->
+            <div id="modal" class="modal hidden">
+                <div class="modalBackdrop"></div>
+                <div class="modalContent">
+                    <div class="modalHeader">
+                        <h2 id="modalTitle">Add Entry</h2>
+                        <button id="modalClose" class="modalCloseBtn">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="modalBody">
+                        <div class="formGroup">
+                            <label class="formLabel" for="matchInput">Text to Match</label>
+                            <input id="matchInput" class="formInput" type="text" placeholder="e.g. GUID, acronym, ID..."
+                                autocomplete="off" />
+                            <span class="formHint">The text pattern to find on webpages</span>
+                        </div>
+                        <div class="formGroup">
+                            <label class="formLabel" for="labelInput">Label</label>
+                            <textarea id="labelInput" class="formInput formTextarea"
+                                placeholder="What this text means..." rows="3"></textarea>
+                            <span class="formHint">The definition or description to display</span>
+                        </div>
+                        <div class="formGroup">
+                            <label class="formLabel" for="linkInput">Link <span
+                                    class="optional">(optional)</span></label>
+                            <input id="linkInput" class="formInput" type="url" placeholder="https://..."
+                                autocomplete="off" />
+                            <span class="formHint">Related documentation or resource URL</span>
+                        </div>
+                    </div>
+                    <div class="modalFooter">
+                        <button id="modalCancel" class="modalBtn secondary">Cancel</button>
+                        <button id="modalSave" class="modalBtn primary">Save Entry</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entries Grid -->
+            <div id="entriesGrid" class="entriesGrid">
+                <!-- Entries will be rendered here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="emptyState hidden">
+                <div class="emptyIcon">📝</div>
+                <h3 class="emptyTitle">No entries yet</h3>
+                <p class="emptyText">Add your first entry to start labeling text on webpages</p>
+                <button id="emptyAddBtn" class="emptyBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    Add Entry
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script src="settings.js"></script>
+</body>
+
+</html>

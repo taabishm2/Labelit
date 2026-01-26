@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Labelit</title>
+</head>
+
+<body>
+    <div class="popup">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg width="22" height="22" viewBox="0 0 128 128">
+                    <rect width="128" height="128" rx="28" fill="#ff3131" />
+                    <polygon points="64,20 70,54 64,50 58,54" fill="white" />
+                    <polygon points="64,108 70,74 64,78 58,74" fill="white" />
+                    <polygon points="20,64 54,58 50,64 54,70" fill="white" />
+                    <polygon points="108,64 74,70 78,64 74,58" fill="white" />
+                    <polygon points="32,32 58,50 52,52 50,58" fill="white" />
+                    <polygon points="96,96 70,78 76,76 78,70" fill="white" />
+                    <polygon points="96,32 78,58 76,52 70,50" fill="white" />
+                    <polygon points="32,96 50,70 52,76 58,78" fill="white" />
+                </svg>
+                <span>Labelit</span>
+            </div>
+        </header>
+
+        <!-- Add Form -->
+        <div class="addForm">
+            <div class="formGroup">
+                <label class="formLabel">Text to Match</label>
+                <input id="matchInput" class="formInput" type="text" placeholder="GUID, acronym, ID..."
+                    autocomplete="off" />
+            </div>
+            <div class="formGroup">
+                <label class="formLabel">Label</label>
+                <textarea id="labelInput" class="formInput formTextarea" placeholder="What this text means..."
+                    rows="2"></textarea>
+            </div>
+            <div class="formGroup">
+                <label class="formLabel">Link <span class="optional">(optional)</span></label>
+                <input id="linkInput" class="formInput" type="url" placeholder="https://..." autocomplete="off" />
+            </div>
+            <button id="saveBtn" class="saveBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+                Save Entry
+            </button>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="modeSection">
+            <span class="modeLabel">Display mode</span>
+            <div class="modeToggle">
+                <button id="modeTooltip" class="modeBtn active" title="Show label on hover">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    Hover
+                </button>
+                <button id="modePill" class="modeBtn" title="Show label inline">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="5" width="22" height="14" rx="7" />
+                    </svg>
+                    Inline
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <button id="settingsBtn" class="footerLink">
+                <svg width="14" height="14" viewBox="0 0 128 128">
+                    <polygon points="64,20 70,54 64,50 58,54" fill="currentColor" />
+                    <polygon points="64,108 70,74 64,78 58,74" fill="currentColor" />
+                    <polygon points="20,64 54,58 50,64 54,70" fill="currentColor" />
+                    <polygon points="108,64 74,70 78,64 74,58" fill="currentColor" />
+                    <polygon points="32,32 58,50 52,52 50,58" fill="currentColor" />
+                    <polygon points="96,96 70,78 76,76 78,70" fill="currentColor" />
+                    <polygon points="96,32 78,58 76,52 70,50" fill="currentColor" />
+                    <polygon points="32,96 50,70 52,76 58,78" fill="currentColor" />
+                </svg>
+                Manage Entries
+            </button>
+            <span id="entryCount" class="entryCount">0 entries</span>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
