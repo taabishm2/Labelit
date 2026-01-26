@@ -14,6 +14,24 @@ async function setSettings(settings) {
     await chrome.runtime.sendMessage({ type: "SET_SETTINGS", settings });
 }
 
+// Draft management - saves form state so it persists when popup closes
+async function saveDraft(match, label, link) {
+    await chrome.storage.local.set({
+        draft: { match, label, link }
+    });
+}
+
+async function loadDraft() {
+    const result = await chrome.storage.local.get(["draft"]);
+    return result.draft || { match: "", label: "", link: "" };
+}
+
+async function clearDraft() {
+    await chrome.storage.local.remove(["draft"]);
+    // Clear badge if it was set from context menu
+    chrome.action.setBadgeText({ text: "" });
+}
+
 function getEntryData(entry) {
     if (typeof entry === "string") {
         return { value: entry, link: "" };
@@ -73,6 +91,40 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateModeUI(settings.displayMode);
     await updateEntryCount();
 
+    // Restore draft if exists (preserves form when popup closes)
+    const draft = await loadDraft();
+    if (draft.match || draft.label || draft.link) {
+        matchInput.value = draft.match || "";
+        labelInput.value = draft.label || "";
+        linkInput.value = draft.link || "";
+        // Focus on the label input if match exists (e.g., from right-click)
+        // Otherwise focus on the first empty field
+        if (draft.match && !draft.label) {
+            labelInput.focus();
+        } else if (!draft.match) {
+            matchInput.focus();
+        } else if (!draft.label) {
+            labelInput.focus();
+        } else {
+            linkInput.focus();
+        }
+    } else {
+        // No draft, focus match input
+        matchInput.focus();
+    }
+
+    // Auto-save draft on any input change
+    const saveCurrentDraft = () => {
+        saveDraft(
+            matchInput.value.trim(),
+            labelInput.value.trim(),
+            linkInput.value.trim()
+        );
+    };
+    matchInput.addEventListener("input", saveCurrentDraft);
+    labelInput.addEventListener("input", saveCurrentDraft);
+    linkInput.addEventListener("input", saveCurrentDraft);
+
     // Mode toggle
     document.getElementById("modeTooltip").addEventListener("click", async () => {
         await setSettings({ displayMode: "tooltip" });
@@ -111,10 +163,11 @@ document.addEventListener("DOMContentLoaded", async () => {
         entries[match] = { value: label, link };
         await setEntries(entries);
 
-        // Clear form
+        // Clear form and draft
         matchInput.value = "";
         labelInput.value = "";
         linkInput.value = "";
+        await clearDraft();
         matchInput.focus();
 
         showToast(isUpdate ? "Updated" : "Saved", "success");

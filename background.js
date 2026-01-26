@@ -5,6 +5,7 @@ const DEFAULT_STATE = {
     }
 };
 
+// Create context menu on install
 chrome.runtime.onInstalled.addListener(async () => {
     const current = await chrome.storage.local.get(["entries", "settings"]);
     const next = {
@@ -12,7 +13,42 @@ chrome.runtime.onInstalled.addListener(async () => {
         settings: { ...DEFAULT_STATE.settings, ...(current.settings ?? {}) }
     };
     await chrome.storage.local.set(next);
+
+    // Create right-click context menu
+    if (chrome.contextMenus) {
+        chrome.contextMenus.create({
+            id: "labelit-add-entry",
+            title: "Add '%s' to Labelit",
+            contexts: ["selection"]
+        });
+    }
 });
+
+// Handle context menu click
+if (chrome.contextMenus && chrome.contextMenus.onClicked) {
+    chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+        if (info.menuItemId === "labelit-add-entry" && info.selectionText) {
+            const selectedText = info.selectionText.trim();
+            if (selectedText) {
+                // Store the selected text as a draft for the popup
+                await chrome.storage.local.set({
+                    draft: {
+                        match: selectedText,
+                        label: "",
+                        link: ""
+                    }
+                });
+                // Open popup.html in a small popup window
+                chrome.windows.create({
+                    url: chrome.runtime.getURL("popup.html"),
+                    type: "popup",
+                    width: 340,
+                    height: 420
+                });
+            }
+        }
+    });
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     (async () => {
