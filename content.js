@@ -49,6 +49,7 @@ function isSkippableElement(el) {
 
     if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") return true;
     if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return true;
+    if (el.isContentEditable) return true;
     if (tag === "CODE" || tag === "PRE") return false; // allow docs w/ IDs in code blocks
     return false;
 }
@@ -283,6 +284,9 @@ function setupObserver() {
             if (!m.target) return true;
             if (m.target.nodeType === Node.ELEMENT_NODE && isNodeInOurUI(m.target)) return false;
             if (m.target.nodeType === Node.TEXT_NODE && m.target.parentElement && isNodeInOurUI(m.target.parentElement)) return false;
+            // Ignore mutations inside editable areas (user typing)
+            if (m.target.nodeType === Node.ELEMENT_NODE && m.target.isContentEditable) return false;
+            if (m.target.nodeType === Node.TEXT_NODE && m.target.parentElement && m.target.parentElement.isContentEditable) return false;
             return true;
         });
         if (!hasRealMutation) return;
